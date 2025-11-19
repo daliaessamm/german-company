@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام طلبات </title>
+    <style>
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+            max-width: 1200px;
+            margin: 20px auto;
+        }
+        .hidden { display: none; }
+        h1, h2 { color: #dc2626; margin-bottom: 25px; }
+        h3 { color: #991b1b; margin: 25px 0 15px 0; }
+        .form-group { margin-bottom: 20px; }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 15px;
+        }
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #fecaca;
+            border-radius: 8px;
+            font-size: 16px;
+            font-family: inherit;
+        }
+        input:focus, select:focus { outline: none; border-color: #dc2626; }
+        button {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #dc2626, #991b1b);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(220, 38, 38, 0.3);
+        }
+        .full-btn { width: 100%; }
+        .error {
+            color: #dc2626;
+            background: #fee2e2;
+            padding: 12px;
+            border-radius: 8px;
+            margin: 10px 0;
+            text-align: center;
+            border: 2px solid #fecaca;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #fecaca;
+        }
+        .back-btn { background: #991b1b; padding: 10px 20px; }
+        .customer-box {
+            background: linear-gradient(135deg, #fef2f2, #fee2e2);
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            border-right: 5px solid #dc2626;
+        }
+        .items-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .item-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            border-right: 4px solid #dc2626;
+            box-shadow: 0 2px 8px rgba(220, 38, 38, 0.1);
+        }
+        .item-card h4 { color: #dc2626; font-size: 18px; margin-bottom: 12px; }
+        .item-info {
+            display: flex;
+            justify-content: space-between;
+            margin: 8px 0;
+            font-size: 15px;
+        }
+        .price { color: #dc2626; font-weight: bold; font-size: 17px; }
+        .stock { font-weight: bold; color: #16a34a; }
+        .stock.low { color: #ea580c; }
+        .stock.out { color: #dc2626; }
+        .order-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr auto;
+            gap: 10px;
+            margin-bottom: 15px;
+            align-items: center;
+        }
+        .remove-btn { background: #991b1b; padding: 10px 15px; font-size: 14px; }
+        .cart-summary {
+            background: linear-gradient(135deg, #fef2f2, #fee2e2);
+            padding: 25px;
+            border-radius: 12px;
+            margin: 25px 0;
+            border: 2px solid #fecaca;
+        }
+        .cart-item {
+            padding: 15px;
+            margin: 12px 0;
+            background: white;
+            border-radius: 8px;
+            border-right: 4px solid #dc2626;
+        }
+        .cart-total {
+            text-align: left;
+            font-size: 28px;
+            font-weight: bold;
+            color: #dc2626;
+            margin-top: 25px;
+            padding-top: 25px;
+            border-top: 3px solid #dc2626;
+        }
+        .invoice {
+            background: white;
+            padding: 50px;
+            border: 4px solid #dc2626;
+            border-radius: 15px;
+        }
+        .invoice h2 {
+            text-align: center;
+            font-size: 40px;
+            margin-bottom: 35px;
+            color: #dc2626;
+        }
+        .invoice-header {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 35px;
+            padding-bottom: 25px;
+            border-bottom: 3px solid #fecaca;
+        }
+        .invoice-header div { margin: 8px 0; font-size: 15px; }
+        .invoice-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 30px 0;
+        }
+        .invoice-table th {
+            background: linear-gradient(135deg, #dc2626, #991b1b);
+            color: white;
+            padding: 18px;
+            text-align: right;
+            font-size: 17px;
+        }
+        .invoice-table td {
+            padding: 18px;
+            border-bottom: 2px solid #fecaca;
+            text-align: right;
+            font-size: 16px;
+        }
+        .invoice-total {
+            text-align: left;
+            font-size: 32px;
+            font-weight: bold;
+            color: #dc2626;
+            margin-top: 35px;
+            padding-top: 30px;
+            border-top: 4px solid #dc2626;
+        }
+        .report-summary {
+            background: linear-gradient(135deg, #dc2626, #991b1b);
+            color: white;
+            padding: 30px;
+            border-radius: 12px;
+            margin: 25px 0;
+            box-shadow: 0 5px 20px rgba(220, 38, 38, 0.3);
+        }
+        .report-summary div { margin: 12px 0; font-size: 18px; }
+        .customer-card {
+            background: white;
+            padding: 25px;
+            margin: 18px 0;
+            border-radius: 12px;
+            border-right: 5px solid #dc2626;
+            box-shadow: 0 3px 15px rgba(220, 38, 38, 0.1);
+        }
+        .customer-card strong { color: #dc2626; }
+        .customer-card .date { color: #666; font-size: 14px; margin: 8px 0; }
+        .nav-buttons { display: flex; gap: 15px; margin-top: 30px; }
+        .nav-buttons button { flex: 1; padding: 15px; font-size: 18px; }
+        @media print {
+            body * { visibility: hidden; }
+            .invoice, .invoice * { visibility: visible; }
+            .invoice {
+                position: absolute;
+                right: 0;
+                top: 0;
+                width: 100%;
+                border: none;
+            }
+            button { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <div id="loginPage" class="container">
+        <h1>🔐 تسجيل الدخول</h1>
+        <div class="form-group">
+            <label>اسم المستخدم:</label>
+            <input type="text" id="username" placeholder="أدخل اسم المستخدم">
+        </div>
+        <div class="form-group">
+            <label>كلمة المرور:</label>
+            <input type="password" id="password" placeholder="أدخل كلمة المرور">
+        </div>
+        <button class="full-btn" onclick="login()">دخول</button>
+        <div id="loginError"></div>
+    </div>
+
+    <div id="customerPage" class="container hidden">
+        <h1>📋 معلومات العميل</h1>
+        <div class="customer-box">
+            <div class="form-group">
+                <label>اسم العميل:</label>
+                <input type="text" id="customerName" placeholder="أدخل اسم العميل">
+            </div>
+            <div class="form-group">
+                <label>كود العميل:</label>
+                <input type="text" id="customerCode" placeholder="أدخل كود العميل">
+            </div>
+        </div>
+        <button class="full-btn" onclick="goToItemsPage()">التالي - عرض الأصناف</button>
+        <div id="customerError"></div>
+    </div>
+
+    <div id="itemsPage" class="container hidden">
+        <div class="header">
+            <h1> الأصناف المتاحة</h1>
+            <button class="back-btn" onclick="goToCustomerPage()">← رجوع</button>
+        </div>
+        <div class="items-grid" id="itemsGrid"></div>
+        <button class="full-btn" onclick="goToOrderPage()">التالي - إضافة الطلب</button>
+    </div>
+
+    <div id="orderPage" class="container hidden">
+        <div class="header">
+            <h1>🛒 إضافة الطلب</h1>
+            <button class="back-btn" onclick="goToItemsPage()">← رجوع</button>
+        </div>
+        <div style="background: #fef2f2; padding: 20px; border-radius: 10px; margin-bottom: 25px; border: 2px solid #fecaca;">
+            <p style="color: #666; margin-bottom: 15px;">بعد إضافة صنف، سيظهر صف جديد تلقائياً</p>
+            <div id="orderRows"></div>
+        </div>
+        <div class="cart-summary">
+            <h3 style="margin-top: 0; color: #991b1b;">📋 ملخص الطلب</h3>
+            <div id="cartItems"></div>
+            <div id="cartTotal" class="cart-total"></div>
+        </div>
+        <button class="full-btn" onclick="confirmOrder()">✓ تأكيد الطلب</button>
+        <div id="orderError"></div>
+    </div>
+
+    <div id="invoicePage" class="container hidden">
+        <div class="invoice">
+            <h2>🧾 فـاتـورة بـيـع</h2>
+            <div class="invoice-header">
+                <div>
+                    <div><strong>اسم العميل:</strong> <span id="invCustomerName"></span></div>
+                    <div><strong>كود العميل:</strong> <span id="invCustomerCode"></span></div>
+                </div>
+                <div style="text-align: left;">
+                    <div><strong>التاريخ:</strong> <span id="invDate"></span></div>
+                    <div><strong>رقم الفاتورة:</strong> <span id="invNumber"></span></div>
+                </div>
+            </div>
+            <table class="invoice-table">
+                <thead>
+                    <tr>
+                        <th>الصنف</th>
+                        <th>الكمية (كجم)</th>
+                        <th>سعر الكيلو</th>
+                        <th>الإجمالي</th>
+                    </tr>
+                </thead>
+                <tbody id="invItems"></tbody>
+            </table>
+            <div class="invoice-total">
+                الإجمالي : <span id="invTotal"></span> ج.م
+            </div>
+            <div class="nav-buttons">
+                <button onclick="printInvoice()" style="background: #16a34a;">🖨️ طباعة</button>
+                <button onclick="goToReportPage()">📊 التقرير</button>
+                <button onclick="newOrder()">📝 طلب جديد</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="reportPage" class="container hidden">
+        <div class="header">
+            <h1>📊 تقرير العملاء الشهري</h1>
+            <button class="back-btn" onclick="backFromReport()">← رجوع</button>
+        </div>
+        <div class="form-group">
+            <label>اختر الشهر:</label>
+            <input type="month" id="reportMonth">
+            <button onclick="generateReport()" style="margin-top: 10px;">إنشاء التقرير</button>
+        </div>
+        <div id="reportContent"></div>
+    </div>
+
+    <script>
+        const CREDENTIALS = { username: 'admin', password: 'admin123' };
+        let inventory = {
+           ' اللحمه': { price: 320, quantity: 500 },
+            ' الحمه المفرومه': { price: 270, quantity: 500 },
+            ' لحمه راس': { price: 120, quantity: 280 },
+            'عرق الديب فيليه': { price: 350, quantity: 100 },
+            ' الدهون': { price: 80, quantity: 100 },
+            'العكوه الوحده': { price: 350, quantity: 100 },
+            'الكلاوي': { price: 90, quantity: 120 },
+            'القلب': { price: 90, quantity: 100 },
+            'الطحال': { price: 80, quantity: 100},
+            'اللسان': { price: 80, quantity: 100 },
+            'الكرشة': { price: 80, quantity: 100 },
+            'الممبار': { price: 120, quantity: 100 },
+            'المخ': { price: 80, quantity: 50 },
+           'ام الشراميط': { price: 50, quantity: 100 },
+            'الرجل الوحده': { price: 250, quantity: 200 },
+            'مواسير العضم الوحده': { price: 40, quantity: 200 },
+            'الفشه': { price: 80, quantity: 200 },
+        };
+        let orders = [], rowCounter = 0, currentCustomerName = '', currentCustomerCode = '';
+
+        window.onload = function() {
+            document.getElementById('reportMonth').value = new Date().toISOString().slice(0, 7);
+        };
+
+        function showPage(pageId) {
+            document.querySelectorAll('.container').forEach(page => page.classList.add('hidden'));
+            document.getElementById(pageId).classList.remove('hidden');
+        }
+
+        function login() {
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            if (username === CREDENTIALS.username && password === CREDENTIALS.password) {
+                showPage('customerPage');
+                document.getElementById('loginError').innerHTML = '';
+            } else {
+                document.getElementById('loginError').innerHTML = '<div class="error">❌ خطأ في البيانات</div>';
+            }
+        }
+
+        function goToItemsPage() {
+            currentCustomerName = document.getElementById('customerName').value.trim();
+            currentCustomerCode = document.getElementById('customerCode').value.trim();
+            if (!currentCustomerName || !currentCustomerCode) {
+                document.getElementById('customerError').innerHTML = '<div class="error">❌ الرجاء إدخال البيانات</div>';
+                return;
+            }
+            displayItems();
+            showPage('itemsPage');
+        }
+
+        function goToCustomerPage() { showPage('customerPage'); }
+
+        function goToOrderPage() {
+            document.getElementById('orderRows').innerHTML = '';
+            rowCounter = 0;
+            addOrderRow();
+            showPage('orderPage');
+        }
+
+        function displayItems() {
+            const grid = document.getElementById('itemsGrid');
+            grid.innerHTML = '';
+            for (const [item, data] of Object.entries(inventory)) {
+                let stockClass = 'stock';
+                if (data.quantity <= 0) stockClass += ' out';
+                else if (data.quantity < 50) stockClass += ' low';
+                const card = document.createElement('div');
+                card.className = 'item-card';
+                card.innerHTML = `
+                    <h4>${item}</h4>
+                    <div class="item-info"><span>السعر:</span><span class="price">${data.price.toFixed(2)} جنيه/كجم</span></div>
+                    <div class="item-info"><span>المتاح:</span><span class="${stockClass}">${data.quantity.toFixed(1)} كجم</span></div>
+                `;
+                grid.appendChild(card);
+            }
+        }
+
+        function addOrderRow() {
+            const container = document.getElementById('orderRows');
+            const rowId = rowCounter++;
+            const row = document.createElement('div');
+            row.className = 'order-row';
+            row.id = `row_${rowId}`;
+            let options = '<option value="">اختر الصنف</option>';
+            for (const [item, data] of Object.entries(inventory)) {
+                if (data.quantity > 0) {
+                    options += `<option value="${item}">${item} - ${data.price.toFixed(2)} جنيه</option>`;
+                }
+            }
+            row.innerHTML = `
+                <select id="item_${rowId}" onchange="handleChange(${rowId})">${options}</select>
+                <input type="number" id="qty_${rowId}" placeholder="الكمية" min="0.1" step="0.1" onchange="handleChange(${rowId})" style="text-align: center;">
+                <button class="remove-btn" onclick="removeRow(${rowId})">حذف</button>
+            `;
+            container.appendChild(row);
+        }
+
+        function handleChange(rowId) {
+            const item = document.getElementById(`item_${rowId}`).value;
+            const qty = parseFloat(document.getElementById(`qty_${rowId}`).value) || 0;
+            if (item && qty > 0) {
+                if (qty > inventory[item].quantity) {
+                    alert(`⚠️ الكمية تتجاوز المتاح`);
+                    document.getElementById(`qty_${rowId}`).value = inventory[item].quantity;
+                }
+                const rows = document.querySelectorAll('.order-row');
+                const lastRow = rows[rows.length - 1];
+                if (rowId === parseInt(lastRow.id.split('_')[1])) {
+                    addOrderRow()
+                }
+            }
+            updateCart();
+        }
+
+        function removeRow(rowId) {
+            document.getElementById(`row_${rowId}`).remove();
+            updateCart();
+            if (document.querySelectorAll('.order-row').length === 0) addOrderRow();
+        }
+
+        function updateCart() {
+            const container = document.getElementById('cartItems');
+            const totalEl = document.getElementById('cartTotal');
+            const cart = [];
+            document.querySelectorAll('.order-row').forEach(row => {
+                const rowId = row.id.split('_')[1];
+                const item = document.getElementById(`item_${rowId}`).value;
+                const qty = parseFloat(document.getElementById(`qty_${rowId}`).value) || 0;
+                if (item && qty > 0) cart.push({ item, quantity: qty, price: inventory[item].price });
+            });
+            if (cart.length === 0) {
+                container.innerHTML = '<div style="color: #666; text-align: center; padding: 25px;">لا توجد أصناف</div>';
+                totalEl.innerHTML = '';
+                return;
+            }
+            container.innerHTML = '';
+            let total = 0;
+            cart.forEach(item => {
+                const itemTotal = item.quantity * item.price;
+                total += itemTotal;
+                const div = document.createElement('div');
+                div.className = 'cart-item';
+                div.innerHTML = `
+                    <div style="font-size: 17px;"><strong>${item.item}</strong></div>
+                    <div style="color: #666; margin-top: 5px;">${item.quantity.toFixed(1)} كجم × ${item.price.toFixed(2)} = <strong style="color: #dc2626;">${itemTotal.toFixed(2)} جنيه</strong></div>
+                `;
+                container.appendChild(div);
+            });
+            totalEl.innerHTML = `الإجمالي: ${total.toFixed(2)} جنيه`;
+        }
+
+        function confirmOrder() {
+            const cart = [];
+            document.querySelectorAll('.order-row').forEach(row => {
+                const rowId = row.id.split('_')[1];
+                const item = document.getElementById(`item_${rowId}`).value;
+                const qty = parseFloat(document.getElementById(`qty_${rowId}`).value) || 0;
+                if (item && qty > 0) cart.push({ item, quantity: qty, price: inventory[item].price });
+            });
+            if (cart.length === 0) {
+                document.getElementById('orderError').innerHTML = '<div class="error">❌ لا توجد أصناف</div>';
+                return;
+            }
+            cart.forEach(item => { inventory[item.item].quantity -= item.quantity; });
+            const total = cart.reduce((sum, item) => sum + (item.quantity * item.price), 0);
+            const order = {
+                customerName: currentCustomerName,
+                customerCode: currentCustomerCode,
+                items: cart,
+                date: new Date().toISOString(),
+                invoiceNumber: 'INV-' + Date.now(),
+                total
+            };
+            orders.push(order);
+            showInvoice(order);
+        }
+
+        function showInvoice(order) {
+            document.getElementById('invCustomerName').textContent = order.customerName;
+            document.getElementById('invCustomerCode').textContent = order.customerCode;
+            document.getElementById('invDate').textContent = new Date(order.date).toLocaleString('ar-EG');
+            document.getElementById('invNumber').textContent = order.invoiceNumber;
+            document.getElementById('invTotal').textContent = order.total.toFixed(2);
+            const tbody = document.getElementById('invItems');
+            tbody.innerHTML = '';
+            order.items.forEach(item => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>${item.item}</strong></td>
+                    <td>${item.quantity.toFixed(1)} كجم</td>
+                    <td>${item.price.toFixed(2)} جنيه</td>
+                    <td><strong style="color: #dc2626;">${(item.quantity * item.price).toFixed(2)} جنيه</strong></td>
+                `;
+                tbody.appendChild(tr);
+            });
+            showPage('invoicePage');
+        }
+
+        function printInvoice() { window.print(); }
+        function newOrder() {
+            document.getElementById('customerName').value = '';
+            document.getElementById('customerCode').value = '';
+            showPage('customerPage');
+        }
+        function goToReportPage() { showPage('reportPage'); }
+        function backFromReport() { showPage('invoicePage'); }
+
+        function generateReport() {
+            const month = document.getElementById('reportMonth').value;
+            const container = document.getElementById('reportContent');
+            if (!month) {
+                container.innerHTML = '<div class="error">❌ اختر شهر</div>';
+                return;
+            }
+            const [year, monthNum] = month.split('-');
+            const filteredOrders = orders.filter(order => {
+                const orderDate = new Date(order.date);
+                return orderDate.getFullYear() === parseInt(year) && (orderDate.getMonth() + 1) === parseInt(monthNum);
+            });
+            if (filteredOrders.length === 0) {
+                container.innerHTML = '<div style="color: #666; text-align: center; padding: 40px;">لا توجد طلبات</div>';
+                return;
+            }
+            const totalRevenue = filteredOrders.reduce((sum, order) => sum + order.total, 0);
+            const totalWeight = filteredOrders.reduce((sum, order) => {
+                return sum + order.items.reduce((s, item) => s + item.quantity, 0);
+            }, 0);
+            const monthNames = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+            container.innerHTML = `
+                <div class="report-summary">
+                    <div style="font-size: 26px; font-weight: bold; margin-bottom: 20px;">📅 تقرير ${monthNames[parseInt(monthNum) - 1]} ${year}</div>
+                    <div style="font-size: 19px;">👥 العملاء: ${filteredOrders.length}</div>
+                    <div style="font-size: 19px;">⚖️ الكمية: ${totalWeight.toFixed(1)} كجم</div>
+                    <div style="font-size: 24px; font-weight: bold; margin-top: 15px;">💰 المبيعات: ${totalRevenue.toFixed(2)} جنيه</div>
+                </div>
+            `;
+            filteredOrders.forEach(order => {
+                const totalKg = order.items.reduce((sum, item) => sum + item.quantity, 0);
+                const div = document.createElement('div');
+                div.className = 'customer-card';
+                div.innerHTML = `
+                    <div style="font-size: 18px;"><strong>العميل:</strong> ${order.customerName}</div>
+                    <div><strong>الكود:</strong> ${order.customerCode}</div>
+                    <div class="date">📅 ${new Date(order.date).toLocaleString('ar-EG')}</div>
+                    <div style="margin-top: 10px;"><strong>الأصناف:</strong></div>
+                    <div style="margin-top: 8px; padding: 10px; background: #fef2f2; border-radius: 8px;">
+                        ${order.items.map(i => `<div>• ${i.item}: ${i.quantity.toFixed(1)} كجم - ${(i.quantity * i.price).toFixed(2)} جنيه</div>`).join('')}
+                    </div>
+                    <div style="margin-top: 10px;"><strong>الكمية:</strong> ${totalKg.toFixed(1)} كجم</div>
+                    <div style="margin-top: 8px; color: #dc2626; font-weight: bold; font-size: 20px;">💰 ${order.total.toFixed(2)} جنيه</div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        document.getElementById('password').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') login();
+        });
+    </script>
+</body>
+</html>
